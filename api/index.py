@@ -1,7 +1,7 @@
 import os
 
 from dotenv import load_dotenv  # type: ignore
-from fastapi import FastAPI  # type: ignore
+from fastapi import FastAPI, Depends  # type: ignore
 from fastapi.responses import StreamingResponse  # type: ignore
 from openai import OpenAI  # type: ignore
 from fastapi_clerk_auth import ClerkConfig, ClerkHTTPBearer, HTTPAuthorizationCredentials  # type: ignore
