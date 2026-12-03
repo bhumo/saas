@@ -24,6 +24,29 @@ The `pages/api` directory is mapped to `/api/*`. Files in this directory are tre
 
 This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## API
+
+The API is a FastAPI application that uses the Gemini API to generate a new business idea for AI Agents.
+
+## Authentication via Clerk
+
+The API is authenticated via Clerk. The Clerk API key is stored in the `.env` file.
+
+to install clerk, run:
+```bash
+npm install @clerk/nextjs
+```
+to install auth middleware, run: ```npm install @microsoft/fetch-event-source```
+
+```bash
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_publishable_key_here
+CLERK_SECRET_KEY=your_secret_key_here
+```
+
+## Database via Supabase
+
+The database is a Supabase database. The Supabase URL and API key are stored in the `.env` file.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

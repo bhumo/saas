@@ -4,18 +4,25 @@ from dotenv import load_dotenv  # type: ignore
 from fastapi import FastAPI  # type: ignore
 from fastapi.responses import StreamingResponse  # type: ignore
 from openai import OpenAI  # type: ignore
-
+from fastapi_clerk_auth import ClerkConfig, ClerkHTTPBearer, HTTPAuthorizationCredentials  # type: ignore
 load_dotenv(override=True)
 
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 google_api_key = os.getenv("GOOGLE_API_KEY")
 gemini = OpenAI(base_url=GEMINI_BASE_URL, api_key=google_api_key)
-
+clerk_config = ClerkConfig(jwks_url=os.getenv("CLERK_JWKS_URL"))
+clerk_guard = ClerkHTTPBearer(clerk_config)
 app = FastAPI()
 
 
 @app.get("/api")
-def idea():
+def idea(creds: HTTPAuthorizationCredentials = Depends(clerk_guard)):
+    user_id = creds.decoded["sub"]  # User ID from JWT - available for future use
+    # We now know which user is making the request! 
+    # You could use user_id to:
+    # - Track usage per user
+    # - Store generated ideas in a database
+    # - Apply user-specific limits or customization
     prompt = [{"role": "user", "content": "Reply with a new business idea for AI Agents, formatted with headings, sub-headings and bullet points"}]
     stream = gemini.chat.completions.create(
         model="gemini-3.5-flash-lite",
