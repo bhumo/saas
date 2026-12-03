@@ -16,7 +16,7 @@ app = FastAPI()
 
 
 @app.get("/api")
-def idea(creds: HTTPAuthorizationCredentials = Depends(clerk_guard)):
+def idea(creds: HTTPAuthorizationCredentials = Depends(clerk_guard)): #here we are using the clerk_guard to authenticate the user so that only logged in user gets to access the api call
     user_id = creds.decoded["sub"]  # User ID from JWT - available for future use
     # We now know which user is making the request! 
     # You could use user_id to:
@@ -30,15 +30,15 @@ def idea(creds: HTTPAuthorizationCredentials = Depends(clerk_guard)):
         stream=True,
     )
 
+
     def event_stream():
         for chunk in stream:
-            if not chunk.choices:
-                continue
             text = chunk.choices[0].delta.content
             if text:
                 lines = text.split("\n")
-                for line in lines:
-                    yield f"data: {line}\n"
-                yield "\n"
+                for line in lines[:-1]:
+                    yield f"data: {line}\n\n"
+                    yield "data:  \n"
+                yield f"data: {lines[-1]}\n\n"
 
     return StreamingResponse(event_stream(), media_type="text/event-stream")

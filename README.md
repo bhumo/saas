@@ -43,6 +43,9 @@ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_publishable_key_here
 CLERK_SECRET_KEY=your_secret_key_here
 ```
 
+For the /api endpoint if you are getting 500 error
+check if the correct requirements are installed or not
+I got the error because i forgot to import Depend from fastapi module but once i traced the error was /api call on versel i checked the logs and then checked if the correct package fastapi-clerk-auth was installed or not. if installed then check if the jwt token is added in the header request by the frontend or not. After going through the process i realized i missed to import the dpeends and pushed everything to vercel prod 
 ## Database via Supabase
 
 The database is a Supabase database. The Supabase URL and API key are stored in the `.env` file.
@@ -61,3 +64,12 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+
+""
+vercel --prod
+
+""
+example to add env variables to vercel
+""
+vercel add env CLERK_JWKS_URL
+"
