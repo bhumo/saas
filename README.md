@@ -72,4 +72,28 @@ vercel --prod
 example to add env variables to vercel
 ""
 vercel add env CLERK_JWKS_URL
-"
+""
+
+""
+vercel dev
+""
+
+""
+vercel logs --prod
+""
+
+""
+vercel status --prod
+""
+
+""
+vercel link --prod
+""
+
+""
+vercel unlink --prod
+""
+
+""
+vercel delete --prod
+""
