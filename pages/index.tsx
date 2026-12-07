@@ -1,9 +1,13 @@
 "use client"
 
 import Link from 'next/link';
-import { SignInButton, Show, UserButton } from '@clerk/nextjs';
+import { SignInButton, Show, UserButton, useAuth } from '@clerk/nextjs';
 
 export default function Home() {
+  const { isLoaded, isSignedIn, has } = useAuth();
+  const hasPremium = isSignedIn && has?.({ plan: 'premium_subscription' });
+  const showPremiumOffer = isLoaded && (!isSignedIn || hasPremium === false);
+
   return (
     <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
       <div className="container mx-auto px-4 py-12">
@@ -45,7 +49,7 @@ export default function Home() {
             Harness the power of AI to discover innovative business opportunities tailored for the AI agent economy
           </p>
           
-          {/* Pricing Preview */}
+          {showPremiumOffer && (
           <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-lg rounded-xl p-6 max-w-sm mx-auto mb-8">
             <h3 className="text-2xl font-bold mb-2">Premium Subscription</h3>
             <p className="text-4xl font-bold text-blue-600 mb-2">$10<span className="text-lg text-gray-600">/month</span></p>
@@ -55,6 +59,7 @@ export default function Home() {
               <li className="mb-2">✓ Priority support</li>
             </ul>
           </div>
+          )}
           
           <Show when="signed-out">
             <SignInButton mode="modal">
@@ -63,13 +68,11 @@ export default function Home() {
               </button>
             </SignInButton>
           </Show>
-          <Show when="signed-in">
-            <Link href="/product">
-              <button className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-4 px-8 rounded-xl text-lg transition-all transform hover:scale-105">
-                Access Premium Features
-              </button>
+          {isLoaded && isSignedIn && (
+            <Link href="/product" className="inline-block bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-4 px-8 rounded-xl text-lg transition-all transform hover:scale-105">
+              {hasPremium ? 'Open Idea Generator' : 'View Plans'}
             </Link>
-          </Show>
+          )}
         </div>
       </div>
     </main>

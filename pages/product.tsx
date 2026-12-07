@@ -6,7 +6,9 @@ import remarkGfm from 'remark-gfm';
 import remarkBreaks from 'remark-breaks';
 import { useAuth } from '@clerk/nextjs';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-import { Show, PricingTable, UserButton } from '@clerk/nextjs';
+import { PricingTable, Show, SignInButton, UserButton } from '@clerk/nextjs';
+
+const paidPlan = { plan: 'premium_subscription' } as const;
 
 function IdeaGenerator() {
     const { getToken } = useAuth();
@@ -33,7 +35,7 @@ function IdeaGenerator() {
                 }
             });
         })();
-    }, []); // Empty dependency array - run once on mount
+    }, [getToken]);
 
     return (
         <div className="container mx-auto px-4 py-12">
@@ -74,31 +76,63 @@ function IdeaGenerator() {
 export default function Product() {
     return (
         <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
-            {/* User Menu in Top Right */}
-            <div className="absolute top-4 right-4">
-                <UserButton showName={true} />
-            </div>
+            <Show when="signed-in">
+                <div className="absolute top-4 right-4 z-10">
+                    <UserButton showName>
+                        <UserButton.MenuItems>
+                            <UserButton.Action
+                                label="Plans & billing"
+                                labelIcon={<span aria-hidden="true">$</span>}
+                                open="billing"
+                            />
+                        </UserButton.MenuItems>
+                    </UserButton>
+                </div>
+            </Show>
 
-            {/* Subscription Protection */}
-            <Show
-                when={{ plan: 'premium_subscription' }}
-                fallback={
-                    <div className="container mx-auto px-4 py-12">
-                        <header className="text-center mb-12">
-                            <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-4">
-                                Choose Your Plan
-                            </h1>
-                            <p className="text-gray-600 dark:text-gray-400 text-lg mb-8">
-                                Unlock unlimited AI-powered business ideas
-                            </p>
-                        </header>
-                        <div className="max-w-4xl mx-auto">
-                            <PricingTable />
+            <Show when="signed-out">
+                <div className="container mx-auto px-4 py-12">
+                    <header className="text-center mb-12">
+                        <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-4">
+                            Turn your next idea into a business
+                        </h1>
+                        <p className="text-gray-600 dark:text-gray-400 text-lg mb-8">
+                            Create an account to start your free trial and unlock AI-powered business ideas.
+                        </p>
+                        <SignInButton mode="modal" forceRedirectUrl="/product">
+                            <button className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-4 px-8 rounded-xl text-lg transition-all transform hover:scale-105">
+                                Start Your Free Trial
+                            </button>
+                        </SignInButton>
+                    </header>
+                </div>
+            </Show>
+
+            <Show when="signed-in">
+                <Show
+                    when={paidPlan}
+                    fallback={
+                        <div className="container mx-auto px-4 py-12">
+                            <header className="text-center mb-12">
+                                <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-4">
+                                    Choose Your Plan
+                                </h1>
+                                <p className="text-gray-600 dark:text-gray-400 text-lg mb-8">
+                                    Unlock unlimited AI-powered business ideas
+                                </p>
+                            </header>
+                            <div className="max-w-4xl mx-auto">
+                                <PricingTable
+                                    for="user"
+                                    highlightedPlan="premium_subscription"
+                                    newSubscriptionRedirectUrl="/product"
+                                />
+                            </div>
                         </div>
-                    </div>
-                }
-            >
-                <IdeaGenerator />
+                    }
+                >
+                    <IdeaGenerator />
+                </Show>
             </Show>
         </main>
     );
