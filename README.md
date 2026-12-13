@@ -97,3 +97,10 @@ vercel unlink --prod
 ""
 vercel delete --prod
 ""
+
+Now to change the application to the health ai application
+
+install the following packages:
+npm install react-datepicker
+npm install --save-dev @types/react-datepicker
+
